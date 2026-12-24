@@ -1,0 +1,8 @@
+{
+	"choose-your-armour.slot.head": "Helmet",
+	"choose-your-armour.slot.chest": "Chestplate",
+	"choose-your-armour.slot.legs": "Leggings",
+	"choose-your-armour.slot.feet": "Boots",
+	"choose-your-armour.tooltip.visible": "%s: Shown",
+	"choose-your-armour.tooltip.hidden": "%s: Hidden"
+}

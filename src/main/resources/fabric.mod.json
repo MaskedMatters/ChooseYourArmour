@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "choose-your-armour",
+	"version": "${version}",
+	"name": "Choose Your Armour",
+	"description": "Choose Your Armour is a client and server mod that allows players to choose if their armour is visible or not.",
+	"authors": [
+		"MaskedMatters"
+	],
+	"contact": {
+		"homepage": "https://modrinth.com/mod/chooseyourarmour",
+		"sources": "https://github.com/MaskedMatters/ChooseYourArmour"
+	},
+	"license": "CC BY-NC 4.0",
+	"icon": "assets/choose-your-armour/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.maskedmatters.chooseyourarmour.ChooseYourArmour"
+		],
+		"client": [
+			"com.maskedmatters.chooseyourarmour.client.ChooseYourArmourClient"
+		]
+	},
+	"mixins": [
+		"choose-your-armour.mixins.json",
+		{
+			"config": "choose-your-armour.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
