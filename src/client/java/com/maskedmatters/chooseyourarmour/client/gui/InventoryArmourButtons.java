@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -42,10 +43,10 @@ public final class InventoryArmourButtons {
 				return;
 			}
 
-			if (screen instanceof InventoryScreen) {
-				attachButtons(screen, SURVIVAL_BADGE_LAYOUT, false, true);
-			} else if (screen instanceof CreativeModeInventoryScreen) {
-				attachButtons(screen, CREATIVE_LAYOUT, true, false);
+			if (screen instanceof InventoryScreen inventoryScreen) {
+				attachButtons(inventoryScreen, SURVIVAL_BADGE_LAYOUT, false, true);
+			} else if (screen instanceof CreativeModeInventoryScreen creativeScreen) {
+				attachButtons(creativeScreen, CREATIVE_LAYOUT, true, false);
 			}
 		});
 	}
@@ -75,7 +76,7 @@ public final class InventoryArmourButtons {
 		}
 	}
 
-	private static void attachButtons(Screen screen, SlotButtonSpec[] layout, boolean creative, boolean badge) {
+	private static void attachButtons(AbstractContainerScreen<?> screen, SlotButtonSpec[] layout, boolean creative, boolean badge) {
 		AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) screen;
 		int leftPos = accessor.chooseYourArmour$getLeftPos();
 		int topPos = accessor.chooseYourArmour$getTopPos();
@@ -89,8 +90,8 @@ public final class InventoryArmourButtons {
 			int x = leftPos + spec.offsetX();
 			int y = topPos + spec.offsetY();
 			ArmourToggleButton button = badge
-				? ArmourToggleButton.badge(x, y, spec.slot())
-				: ArmourToggleButton.standard(x, y, spec.slot());
+				? ArmourToggleButton.badge(screen, x, y, spec.slot())
+				: ArmourToggleButton.standard(screen, x, y, spec.slot());
 			if (creative) {
 				button.visible = ((CreativeModeInventoryScreen) screen).isInventoryOpen();
 			}

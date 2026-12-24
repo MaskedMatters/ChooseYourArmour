@@ -10,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -52,6 +53,7 @@ public class ArmourToggleButton extends Button {
 		ChooseYourArmour.id("widget/armour_badge_hidden_highlighted")
 	);
 
+	private final AbstractContainerScreen<?> screen;
 	private final EquipmentSlot slot;
 	private final WidgetSprites visibleSprites;
 	private final WidgetSprites hiddenSprites;
@@ -59,6 +61,7 @@ public class ArmourToggleButton extends Button {
 	private @Nullable Boolean lastKnownVisible;
 
 	private ArmourToggleButton(
+		AbstractContainerScreen<?> screen,
 		int x,
 		int y,
 		int width,
@@ -69,6 +72,7 @@ public class ArmourToggleButton extends Button {
 		boolean badgeOverlay
 	) {
 		super(x, y, width, height, getSlotName(slot), button -> { }, DEFAULT_NARRATION);
+		this.screen = screen;
 		this.slot = slot;
 		this.visibleSprites = visibleSprites;
 		this.hiddenSprites = hiddenSprites;
@@ -76,22 +80,45 @@ public class ArmourToggleButton extends Button {
 		refreshTooltip(isSlotVisible());
 	}
 
-	public static ArmourToggleButton standard(int x, int y, EquipmentSlot slot) {
+	public static ArmourToggleButton standard(AbstractContainerScreen<?> screen, int x, int y, EquipmentSlot slot) {
 		return new ArmourToggleButton(
-			x, y, STANDARD_WIDTH, STANDARD_HEIGHT,
+			screen, x, y, STANDARD_WIDTH, STANDARD_HEIGHT,
 			slot, VISIBLE_SPRITES, HIDDEN_SPRITES, false
 		);
 	}
 
-	public static ArmourToggleButton badge(int x, int y, EquipmentSlot slot) {
+	public static ArmourToggleButton badge(AbstractContainerScreen<?> screen, int x, int y, EquipmentSlot slot) {
 		return new ArmourToggleButton(
-			x, y, BADGE_WIDTH, BADGE_HEIGHT,
+			screen, x, y, BADGE_WIDTH, BADGE_HEIGHT,
 			slot, BADGE_VISIBLE_SPRITES, BADGE_HIDDEN_SPRITES, true
 		);
 	}
 
 	public boolean isBadgeOverlay() {
 		return this.badgeOverlay;
+	}
+
+	private boolean isCarryingItem() {
+		return !this.screen.getMenu().getCarried().isEmpty();
+	}
+
+	@Override
+	public boolean isActive() {
+		return super.isActive() && !isCarryingItem();
+	}
+
+	@Override
+	protected void handleCursor(GuiGraphicsExtractor guiGraphics) {
+		if (this.isActive()) {
+			super.handleCursor(guiGraphics);
+		}
+	}
+
+	@Override
+	protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+		if (this.isActive()) {
+			super.extractTooltipForNextRenderPass(guiGraphics, mouseX, mouseY);
+		}
 	}
 
 	@Override
@@ -148,7 +175,8 @@ public class ArmourToggleButton extends Button {
 		refreshTooltip(visible);
 
 		WidgetSprites sprites = visible ? this.visibleSprites : this.hiddenSprites;
-		Identifier sprite = sprites.get(this.isActive(), this.isHoveredOrFocused());
+		boolean active = this.isActive();
+		Identifier sprite = sprites.get(active, active && this.isHoveredOrFocused());
 		guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
 	}
 
