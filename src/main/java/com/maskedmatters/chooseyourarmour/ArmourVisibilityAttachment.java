@@ -33,9 +33,22 @@ public final class ArmourVisibilityAttachment {
 		return ArmourVisibility.isArmourSlot(slot) && get(player).isHidden(slot);
 	}
 
+	public static ArmourVisibility setAll(Player player, boolean visible) {
+		ArmourVisibility updated = ArmourVisibility.all(visible);
+		player.setAttached(TYPE, updated);
+		return updated;
+	}
+
 	public static ArmourVisibility toggle(Player player, EquipmentSlot slot) {
 		ArmourVisibility updated = get(player).withToggled(slot);
 		player.setAttached(TYPE, updated);
 		return updated;
+	}
+
+	public static ArmourVisibility toggle(Player player, EquipmentSlot slot, boolean applyToAll) {
+		if (applyToAll) {
+			return setAll(player, !get(player).isVisible(slot));
+		}
+		return toggle(player, slot);
 	}
 }

@@ -29,6 +29,23 @@ public final class ArmourVisibilitySync {
 		level.getChunkSource().sendToTrackingPlayers(player, packet);
 	}
 
+	public static void syncAllArmourToTrackers(ServerPlayer player) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return;
+		}
+
+		ArmourVisibility visibility = ArmourVisibilityAttachment.get(player);
+		List<Pair<EquipmentSlot, ItemStack>> slots = new ArrayList<>(ArmourVisibility.ARMOUR_SLOTS.length);
+		for (EquipmentSlot slot : ArmourVisibility.ARMOUR_SLOTS) {
+			ItemStack visibleStack = visibility.isHidden(slot)
+				? ItemStack.EMPTY
+				: player.getItemBySlot(slot).copy();
+			slots.add(new Pair<EquipmentSlot, ItemStack>(slot, visibleStack));
+		}
+		ClientboundSetEquipmentPacket packet = new ClientboundSetEquipmentPacket(player.getId(), slots);
+		level.getChunkSource().sendToTrackingPlayers(player, packet);
+	}
+
 	public static List<Pair<EquipmentSlot, ItemStack>> filterEquipmentForTrackers(
 		ServerPlayer player,
 		List<Pair<EquipmentSlot, ItemStack>> equipment

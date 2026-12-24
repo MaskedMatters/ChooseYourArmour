@@ -27,8 +27,12 @@ public class ChooseYourArmour implements ModInitializer {
 			}
 
 			ServerPlayer player = context.player();
-			ArmourVisibilityAttachment.toggle(player, slot);
-			ArmourVisibilitySync.syncSlotToTrackers(player, slot);
+			ArmourVisibilityAttachment.toggle(player, slot, payload.applyToAll());
+			if (payload.applyToAll()) {
+				ArmourVisibilitySync.syncAllArmourToTrackers(player);
+			} else {
+				ArmourVisibilitySync.syncSlotToTrackers(player, slot);
+			}
 		});
 	}
 

@@ -4,11 +4,13 @@ import com.maskedmatters.chooseyourarmour.ArmourVisibilityAttachment;
 import com.maskedmatters.chooseyourarmour.ChooseYourArmour;
 import com.maskedmatters.chooseyourarmour.network.ToggleArmourSlotPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -66,7 +68,7 @@ public class ArmourToggleButton extends Button {
 		WidgetSprites hiddenSprites,
 		boolean badgeOverlay
 	) {
-		super(x, y, width, height, getSlotName(slot), button -> ((ArmourToggleButton) button).toggle(), DEFAULT_NARRATION);
+		super(x, y, width, height, getSlotName(slot), button -> { }, DEFAULT_NARRATION);
 		this.slot = slot;
 		this.visibleSprites = visibleSprites;
 		this.hiddenSprites = hiddenSprites;
@@ -92,14 +94,19 @@ public class ArmourToggleButton extends Button {
 		return this.badgeOverlay;
 	}
 
-	private void toggle() {
+	@Override
+	public void onPress(InputWithModifiers input) {
+		toggle(input.hasShiftDown());
+	}
+
+	private void toggle(boolean applyToAll) {
 		@Nullable LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null || !ClientPlayNetworking.canSend(ToggleArmourSlotPayload.TYPE)) {
 			return;
 		}
 
-		ArmourVisibilityAttachment.toggle(player, this.slot);
-		ClientPlayNetworking.send(new ToggleArmourSlotPayload(this.slot));
+		ArmourVisibilityAttachment.toggle(player, this.slot, applyToAll);
+		ClientPlayNetworking.send(new ToggleArmourSlotPayload(this.slot, applyToAll));
 		refreshTooltip(isSlotVisible());
 		this.setFocused(false);
 	}
@@ -120,9 +127,16 @@ public class ArmourToggleButton extends Button {
 		String stateKey = visible
 			? "choose-your-armour.tooltip.visible"
 			: "choose-your-armour.tooltip.hidden";
-		Component message = Component.translatable(stateKey, getSlotName(this.slot));
-		this.setMessage(message);
-		this.setTooltip(Tooltip.create(message));
+		String hintKey = visible
+			? "choose-your-armour.tooltip.shift_hide_all"
+			: "choose-your-armour.tooltip.shift_show_all";
+		Component state = Component.translatable(stateKey, getSlotName(this.slot));
+		Component tooltip = Component.empty()
+			.append(state)
+			.append(Component.literal("\n"))
+			.append(Component.translatable(hintKey).withStyle(ChatFormatting.GRAY));
+		this.setMessage(state);
+		this.setTooltip(Tooltip.create(tooltip));
 	}
 
 	private static Component getSlotName(EquipmentSlot slot) {

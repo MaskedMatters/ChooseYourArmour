@@ -4,5 +4,7 @@
 	"choose-your-armour.slot.legs": "Leggings",
 	"choose-your-armour.slot.feet": "Boots",
 	"choose-your-armour.tooltip.visible": "%s: Shown",
-	"choose-your-armour.tooltip.hidden": "%s: Hidden"
+	"choose-your-armour.tooltip.hidden": "%s: Hidden",
+	"choose-your-armour.tooltip.shift_hide_all": "Shift-click to hide all",
+	"choose-your-armour.tooltip.shift_show_all": "Shift-click to show all"
 }

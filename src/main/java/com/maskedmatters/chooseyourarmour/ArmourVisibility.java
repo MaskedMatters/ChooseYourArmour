@@ -11,6 +11,13 @@ import net.minecraft.world.entity.EquipmentSlot;
 
 public record ArmourVisibility(boolean showHead, boolean showChest, boolean showLegs, boolean showFeet) {
 	public static final ArmourVisibility ALL_VISIBLE = new ArmourVisibility(true, true, true, true);
+	public static final ArmourVisibility ALL_HIDDEN = new ArmourVisibility(false, false, false, false);
+	public static final EquipmentSlot[] ARMOUR_SLOTS = {
+		EquipmentSlot.HEAD,
+		EquipmentSlot.CHEST,
+		EquipmentSlot.LEGS,
+		EquipmentSlot.FEET
+	};
 
 	private static final int HEAD_BIT = 1;
 	private static final int CHEST_BIT = 1 << 1;
@@ -35,6 +42,10 @@ public record ArmourVisibility(boolean showHead, boolean showChest, boolean show
 		(buf, value) -> ByteBufCodecs.VAR_INT.encode(buf, value.toMask()),
 		buf -> fromMask(ByteBufCodecs.VAR_INT.decode(buf))
 	);
+
+	public static ArmourVisibility all(boolean visible) {
+		return visible ? ALL_VISIBLE : ALL_HIDDEN;
+	}
 
 	public static boolean isArmourSlot(EquipmentSlot slot) {
 		return slot == EquipmentSlot.HEAD
