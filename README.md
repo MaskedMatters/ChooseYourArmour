@@ -1,37 +1,12 @@
-# Choose Your Armour
+Choose Your Armour is a client and server mod that allows players to choose if their armour is visible or not. On servers, it allows clients with the mod installed to toggle a piece of armour to be rendered to other players, including yourself.
 
-Choose Your Armour is a Fabric mod for Minecraft that lets you hide individual armour pieces so you can show off your skin without giving up protection.
+This mod is required server-side and optional client-side, requiring players who want to customise their armour to have the mod. Vanilla clients are able to see the changes without the mod.
 
-## How it works
+I have just released v1.1.1 (the first version) to Modrinth as of December 23rd, 2026, and there are probably plans to backtrack to 1.17, maybe?
 
-Open your inventory and click the small eye button on the corner of any armour slot (helmet, chestplate, leggings, or boots) to toggle whether that piece is shown or hidden. The same toggles are available on the survival tab in Creative mode.
+For now, enjoy the latest versions with a cool GUI:
+![The GUI for Choose Your Armour on the survival inventory](https://cdn.modrinth.com/data/CeukALnX/images/592f3bd6b909f683f019ab4a16ef720c8046a802.png)
 
-- Changes apply to both yourself (third-person view and the inventory preview) and other players around you.
-- Hiding armour is purely visual. Your armour points, enchantments, durability, elytra gliding, and everything else still work as normal.
-- Choices are saved per player on the server and carry over across relogs, deaths, and dimension changes.
+There's also a creative version that can be seen in the [Modrinth Gallery](https://modrinth.com/mod/chooseyourarmour/gallery).
 
-## Client & server setup
-
-- **Server:** Required. The server strips hidden armour out of outgoing equipment packets, so other players genuinely never receive the hidden pieces.
-- **Client:** Needed if you want the inventory buttons to toggle your own armour and hide it on your own screen.
-- **Vanilla clients:** Players without the mod can still join a server running Choose Your Armour and will still see other players' hidden armour as hidden.
-- **Vanilla servers:** If you have the mod installed and join a server that doesn't, the inventory buttons won't show up.
-
-## Requirements
-
-- Minecraft `26.3`
-- Fabric Loader `0.19.5` or newer
-- Fabric API
-- Java 25
-
-## Building from source
-
-```bash
-./gradlew build
-```
-
-The built jar will be placed in `build/libs/`.
-
-## License
-
-This project is licensed under [CC BY-NC 4.0](LICENSE).
+I haven't really seen a mod out their that allowed you to do this. I was inspired by playing in my Minecraft server with friends and wanting to express our skins and Essential cosmetics to each other!
