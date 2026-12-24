@@ -15,10 +15,21 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 
 public final class InventoryArmourButtons {
 	private record SlotButtonSpec(EquipmentSlot slot, int offsetX, int offsetY) {
 	}
+
+	private record HoverZone(int minX, int minY, int maxX, int maxY) {
+		boolean contains(int relX, int relY) {
+			return relX >= this.minX && relX <= this.maxX
+				&& relY >= this.minY && relY <= this.maxY;
+		}
+	}
+
+	private static final HoverZone SURVIVAL_HOVER_ZONE = new HoverZone(2, 4, 76, 80);
+	private static final HoverZone CREATIVE_HOVER_ZONE = new HoverZone(38, 3, 139, 51);
 
 	private static final SlotButtonSpec[] SURVIVAL_BADGE_LAYOUT = {
 		new SlotButtonSpec(EquipmentSlot.HEAD, 4, 5),
@@ -44,9 +55,9 @@ public final class InventoryArmourButtons {
 			}
 
 			if (screen instanceof InventoryScreen inventoryScreen) {
-				attachButtons(inventoryScreen, SURVIVAL_BADGE_LAYOUT, false, true);
+				attachButtons(inventoryScreen, inventoryScreen.getMenu(), SURVIVAL_BADGE_LAYOUT, SURVIVAL_HOVER_ZONE, false, true);
 			} else if (screen instanceof CreativeModeInventoryScreen creativeScreen) {
-				attachButtons(creativeScreen, CREATIVE_LAYOUT, true, false);
+				attachButtons(creativeScreen, creativeScreen.getMenu(), CREATIVE_LAYOUT, CREATIVE_HOVER_ZONE, true, false);
 			}
 		});
 	}
@@ -76,7 +87,14 @@ public final class InventoryArmourButtons {
 		}
 	}
 
-	private static void attachButtons(AbstractContainerScreen<?> screen, SlotButtonSpec[] layout, boolean creative, boolean badge) {
+	private static void attachButtons(
+		AbstractContainerScreen<?> screen,
+		AbstractContainerMenu menu,
+		SlotButtonSpec[] layout,
+		HoverZone hoverZone,
+		boolean creative,
+		boolean badge
+	) {
 		AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) screen;
 		int leftPos = accessor.chooseYourArmour$getLeftPos();
 		int topPos = accessor.chooseYourArmour$getTopPos();
@@ -90,11 +108,9 @@ public final class InventoryArmourButtons {
 			int x = leftPos + spec.offsetX();
 			int y = topPos + spec.offsetY();
 			ArmourToggleButton button = badge
-				? ArmourToggleButton.badge(screen, x, y, spec.slot())
-				: ArmourToggleButton.standard(screen, x, y, spec.slot());
-			if (creative) {
-				button.visible = ((CreativeModeInventoryScreen) screen).isInventoryOpen();
-			}
+				? ArmourToggleButton.badge(menu, x, y, spec.slot())
+				: ArmourToggleButton.standard(menu, x, y, spec.slot());
+			button.visible = false;
 			widgets.add(button);
 			placed.add(new PlacedButton(button, spec.offsetX(), spec.offsetY()));
 		}
@@ -103,7 +119,9 @@ public final class InventoryArmourButtons {
 			AbstractContainerScreenAccessor currentAccessor = (AbstractContainerScreenAccessor) currentScreen;
 			int currentLeft = currentAccessor.chooseYourArmour$getLeftPos();
 			int currentTop = currentAccessor.chooseYourArmour$getTopPos();
-			boolean show = !creative || ((CreativeModeInventoryScreen) currentScreen).isInventoryOpen();
+			boolean tabOpen = !creative || ((CreativeModeInventoryScreen) currentScreen).isInventoryOpen();
+			boolean hovered = hoverZone.contains(mouseX - currentLeft, mouseY - currentTop);
+			boolean show = tabOpen && hovered;
 
 			for (PlacedButton entry : placed) {
 				entry.button().setPosition(currentLeft + entry.offsetX(), currentTop + entry.offsetY());

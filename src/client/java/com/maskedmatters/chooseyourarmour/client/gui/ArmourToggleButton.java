@@ -10,13 +10,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jspecify.annotations.Nullable;
 
 public class ArmourToggleButton extends Button {
@@ -53,7 +53,7 @@ public class ArmourToggleButton extends Button {
 		ChooseYourArmour.id("widget/armour_badge_hidden_highlighted")
 	);
 
-	private final AbstractContainerScreen<?> screen;
+	private final AbstractContainerMenu menu;
 	private final EquipmentSlot slot;
 	private final WidgetSprites visibleSprites;
 	private final WidgetSprites hiddenSprites;
@@ -61,7 +61,7 @@ public class ArmourToggleButton extends Button {
 	private @Nullable Boolean lastKnownVisible;
 
 	private ArmourToggleButton(
-		AbstractContainerScreen<?> screen,
+		AbstractContainerMenu menu,
 		int x,
 		int y,
 		int width,
@@ -72,7 +72,7 @@ public class ArmourToggleButton extends Button {
 		boolean badgeOverlay
 	) {
 		super(x, y, width, height, getSlotName(slot), button -> { }, DEFAULT_NARRATION);
-		this.screen = screen;
+		this.menu = menu;
 		this.slot = slot;
 		this.visibleSprites = visibleSprites;
 		this.hiddenSprites = hiddenSprites;
@@ -80,16 +80,16 @@ public class ArmourToggleButton extends Button {
 		refreshTooltip(isSlotVisible());
 	}
 
-	public static ArmourToggleButton standard(AbstractContainerScreen<?> screen, int x, int y, EquipmentSlot slot) {
+	public static ArmourToggleButton standard(AbstractContainerMenu menu, int x, int y, EquipmentSlot slot) {
 		return new ArmourToggleButton(
-			screen, x, y, STANDARD_WIDTH, STANDARD_HEIGHT,
+			menu, x, y, STANDARD_WIDTH, STANDARD_HEIGHT,
 			slot, VISIBLE_SPRITES, HIDDEN_SPRITES, false
 		);
 	}
 
-	public static ArmourToggleButton badge(AbstractContainerScreen<?> screen, int x, int y, EquipmentSlot slot) {
+	public static ArmourToggleButton badge(AbstractContainerMenu menu, int x, int y, EquipmentSlot slot) {
 		return new ArmourToggleButton(
-			screen, x, y, BADGE_WIDTH, BADGE_HEIGHT,
+			menu, x, y, BADGE_WIDTH, BADGE_HEIGHT,
 			slot, BADGE_VISIBLE_SPRITES, BADGE_HIDDEN_SPRITES, true
 		);
 	}
@@ -99,7 +99,7 @@ public class ArmourToggleButton extends Button {
 	}
 
 	private boolean isCarryingItem() {
-		return !this.screen.getMenu().getCarried().isEmpty();
+		return !this.menu.getCarried().isEmpty();
 	}
 
 	@Override

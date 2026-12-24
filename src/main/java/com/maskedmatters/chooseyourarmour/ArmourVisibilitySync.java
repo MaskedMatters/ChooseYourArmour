@@ -37,6 +37,9 @@ public final class ArmourVisibilitySync {
 		ArmourVisibility visibility = ArmourVisibilityAttachment.get(player);
 		List<Pair<EquipmentSlot, ItemStack>> slots = new ArrayList<>(ArmourVisibility.ARMOUR_SLOTS.length);
 		for (EquipmentSlot slot : ArmourVisibility.ARMOUR_SLOTS) {
+			if (slot == null) {
+				continue;
+			}
 			ItemStack visibleStack = visibility.isHidden(slot)
 				? ItemStack.EMPTY
 				: player.getItemBySlot(slot).copy();
