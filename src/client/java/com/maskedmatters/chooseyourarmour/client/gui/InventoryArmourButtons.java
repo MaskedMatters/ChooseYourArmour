@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
@@ -62,11 +63,20 @@ public final class InventoryArmourButtons {
 		});
 	}
 
+	public static boolean handleButtonClick(Screen screen, MouseButtonEvent event, boolean doubleClick) {
+		for (AbstractWidget widget : Screens.getWidgets(screen)) {
+			if (widget instanceof ArmourToggleButton button && button.mouseClicked(event, doubleClick)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static boolean isHoveringBadge(Screen screen, double mouseX, double mouseY) {
 		for (AbstractWidget widget : Screens.getWidgets(screen)) {
 			if (widget instanceof ArmourToggleButton button
 				&& button.isBadgeOverlay()
-				&& button.visible
+				&& button.isVisible()
 				&& button.isMouseOver(mouseX, mouseY)) {
 				return true;
 			}
@@ -77,7 +87,7 @@ public final class InventoryArmourButtons {
 	public static void extractBadgeOverlays(Screen screen, GuiGraphicsExtractor guiGraphics) {
 		boolean pushedStratum = false;
 		for (AbstractWidget widget : Screens.getWidgets(screen)) {
-			if (widget instanceof ArmourToggleButton button && button.isBadgeOverlay() && button.visible) {
+			if (widget instanceof ArmourToggleButton button && button.isBadgeOverlay() && button.isVisible()) {
 				if (!pushedStratum) {
 					guiGraphics.nextStratum();
 					pushedStratum = true;
@@ -110,22 +120,22 @@ public final class InventoryArmourButtons {
 			ArmourToggleButton button = badge
 				? ArmourToggleButton.badge(menu, x, y, spec.slot())
 				: ArmourToggleButton.standard(menu, x, y, spec.slot());
-			button.visible = false;
+			button.setVisible(false);
 			widgets.add(button);
 			placed.add(new PlacedButton(button, spec.offsetX(), spec.offsetY()));
 		}
 
-		ScreenEvents.beforeExtract(screen).register((currentScreen, graphics, mouseX, mouseY, tickProgress) -> {
+		ScreenEvents.beforeExtract(screen).register((currentScreen, graphics) -> {
 			AbstractContainerScreenAccessor currentAccessor = (AbstractContainerScreenAccessor) currentScreen;
 			int currentLeft = currentAccessor.chooseYourArmour$getLeftPos();
 			int currentTop = currentAccessor.chooseYourArmour$getTopPos();
 			boolean tabOpen = !creative || ((CreativeModeInventoryScreen) currentScreen).isInventoryOpen();
-			boolean hovered = hoverZone.contains(mouseX - currentLeft, mouseY - currentTop);
+			boolean hovered = hoverZone.contains(graphics.mouseX() - currentLeft, graphics.mouseY() - currentTop);
 			boolean show = tabOpen && hovered;
 
 			for (PlacedButton entry : placed) {
 				entry.button().setPosition(currentLeft + entry.offsetX(), currentTop + entry.offsetY());
-				entry.button().visible = show;
+				entry.button().setVisible(show);
 			}
 		});
 	}

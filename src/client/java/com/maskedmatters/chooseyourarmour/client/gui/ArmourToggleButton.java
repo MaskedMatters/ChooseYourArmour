@@ -7,12 +7,12 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -115,9 +115,9 @@ public class ArmourToggleButton extends Button {
 	}
 
 	@Override
-	protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+	protected void extractTooltipForNextRenderPass(GuiGraphicsExtractor guiGraphics) {
 		if (this.isActive()) {
-			super.extractTooltipForNextRenderPass(guiGraphics, mouseX, mouseY);
+			super.extractTooltipForNextRenderPass(guiGraphics);
 		}
 	}
 
@@ -176,18 +176,18 @@ public class ArmourToggleButton extends Button {
 
 		WidgetSprites sprites = visible ? this.visibleSprites : this.hiddenSprites;
 		boolean active = this.isActive();
-		Identifier sprite = sprites.get(active, active && this.isHoveredOrFocused());
-		guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
+		Identifier sprite = sprites.get(active, active && this.isHighlighted());
+		guiGraphics.blitSprite(GuiPipeline.TEXTURED, sprite, this.getX(), this.getY(), this.width, this.height);
 	}
 
 	public void extractBadgeSprite(GuiGraphicsExtractor guiGraphics) {
-		if (this.visible) {
+		if (this.isVisible()) {
 			blitCurrentSprite(guiGraphics);
 		}
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+	protected void extractContents(GuiGraphicsExtractor guiGraphics) {
 		if (this.badgeOverlay) {
 			refreshTooltip(isSlotVisible());
 			return;
